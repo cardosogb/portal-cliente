@@ -64,6 +64,16 @@ export default function AdminPage() {
     });
   }, [router]);
 
+  // Primeira sincronização com o ADVBOX (~30 mil processos) pode levar
+  // alguns minutos — em vez de deixar a pessoa com a tela "carregando" ou
+  // uma tabela vazia sem explicação, tenta de novo sozinho de tempos em
+  // tempos até os dados chegarem.
+  useEffect(() => {
+    if (!data?.syncing) return;
+    const timer = setTimeout(() => getAdminOverview().then(setData), 15_000);
+    return () => clearTimeout(timer);
+  }, [data?.syncing]);
+
   function toggleAuditLog() {
     setShowAuditLog((v) => !v);
     if (!auditLog) getAuditLog().then((d) => setAuditLog(d.entries));
@@ -117,6 +127,15 @@ export default function AdminPage() {
           )}
         </div>
         {!data && <p>Carregando…</p>}
+        {data?.syncing && (
+          <div className="card" style={{ marginBottom: 20, borderColor: "#e8c78a", background: "#fbf3e4" }}>
+            <p style={{ margin: 0, fontWeight: 600 }}>Sincronizando com o ADVBOX…</p>
+            <p style={{ margin: "4px 0 0", fontSize: "0.85rem", color: "var(--text-muted)" }}>
+              Primeira sincronização depois do servidor subir — com ~30 mil processos, pode levar alguns minutos.
+              Essa página atualiza sozinha quando terminar.
+            </p>
+          </div>
+        )}
         {data && (
           <>
             <div

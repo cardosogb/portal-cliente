@@ -40,6 +40,16 @@ export default function ExecutivoScreen() {
     })();
   }, [router]);
 
+  // Primeira sincronização com o ADVBOX pode levar alguns minutos —
+  // tenta de novo sozinho até os dados chegarem.
+  useEffect(() => {
+    if (!data?.syncing) return;
+    const timer = setTimeout(() => {
+      getExecutiveOverview().then(setData).catch(() => {});
+    }, 15_000);
+    return () => clearTimeout(timer);
+  }, [data?.syncing]);
+
   async function handleLogout() {
     await logout();
     router.replace("/");
@@ -72,6 +82,15 @@ export default function ExecutivoScreen() {
 
       {error && <Text style={styles.error}>{error}</Text>}
       {!data && !error && <Text style={styles.meta}>Carregando…</Text>}
+      {data?.syncing && (
+        <View style={styles.card}>
+          <Text style={styles.rowTitle}>Sincronizando com o ADVBOX…</Text>
+          <Text style={styles.meta}>
+            Primeira sincronização depois do servidor subir — pode levar alguns minutos. Atualiza sozinho quando
+            terminar.
+          </Text>
+        </View>
+      )}
 
       {data && (
         <>

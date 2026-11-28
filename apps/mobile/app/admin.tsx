@@ -58,6 +58,17 @@ export default function AdminScreen() {
     })();
   }, [router]);
 
+  // Primeira sincronização com o ADVBOX (~30 mil processos) pode levar
+  // alguns minutos — tenta de novo sozinho até os dados chegarem, em vez
+  // de deixar a tela presa numa tabela vazia.
+  useEffect(() => {
+    if (!data?.syncing) return;
+    const timer = setTimeout(() => {
+      getAdminOverview().then(setData).catch(() => {});
+    }, 15_000);
+    return () => clearTimeout(timer);
+  }, [data?.syncing]);
+
   async function handleLogout() {
     await logout();
     router.replace("/");
@@ -109,6 +120,15 @@ export default function AdminScreen() {
 
       {error && <Text style={styles.error}>{error}</Text>}
       {!data && !error && <Text style={styles.loading}>Carregando… (primeira sincronização pode demorar um pouco)</Text>}
+      {data?.syncing && (
+        <View style={[styles.card, styles.staleCard]}>
+          <Text style={styles.staleLabel}>Sincronizando com o ADVBOX…</Text>
+          <Text style={styles.meta}>
+            Primeira sincronização depois do servidor subir — pode levar alguns minutos. Atualiza sozinho quando
+            terminar.
+          </Text>
+        </View>
+      )}
 
       {data && (
         <>

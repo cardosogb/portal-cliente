@@ -98,15 +98,23 @@ async function runSync(): Promise<void> {
   }
 }
 
-/** Mesmo comportamento de `getCachedProcesses`: nunca bloqueia além da primeira sincronização. */
+/**
+ * Mesmo comportamento de `getCachedProcesses`: nunca bloqueia a resposta
+ * esperando a sincronização terminar (ver o comentário lá — isso já
+ * causou 502 atrás de proxy reverso).
+ */
 export async function getCachedDeadlines(): Promise<DeadlineItem[]> {
   if (lastSyncAt === 0) {
     if (!syncInFlight) syncInFlight = runSync().finally(() => (syncInFlight = null));
-    await syncInFlight;
   } else if (Date.now() - lastSyncAt > SYNC_INTERVAL_MS && !syncInFlight) {
     syncInFlight = runSync().finally(() => (syncInFlight = null));
   }
   return cachedDeadlines;
+}
+
+/** Ainda não terminou a primeira sincronização desde que o processo subiu. */
+export function isDeadlinesSyncPending(): boolean {
+  return lastSyncAt === 0;
 }
 
 export const DEADLINES_WINDOW_DAYS = WINDOW_DAYS;

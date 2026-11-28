@@ -86,17 +86,26 @@ async function runSync(): Promise<void> {
 }
 
 /**
- * Retorna o cache atual na hora (nunca faz o painel interno esperar uma
- * sincronização inteira). Se nunca sincronizou ainda, espera a primeira
- * vez; depois disso, dispara a próxima sincronização em segundo plano
- * quando o cache estiver velho, sem bloquear quem está pedindo os dados.
+ * Retorna o cache atual na hora — NUNCA espera uma sincronização
+ * inteira (~30 mil processos a 28 GET/min do ADVBOX leva alguns
+ * minutos). Isso já foi um bug real: num host atrás de proxy reverso
+ * (ex.: Render), uma resposta que demora minutos estoura o timeout do
+ * proxy e vira 502 antes mesmo da sincronização terminar, em vez de só
+ * "demorar". Se nunca sincronizou ainda, dispara a sincronização em
+ * segundo plano e devolve a lista vazia imediatamente — quem chama
+ * (`routes/admin.ts`) expõe `syncing: true` pro painel interno mostrar
+ * "ainda sincronizando" em vez de tabela vazia ou carregando pra sempre.
  */
 export async function getCachedProcesses(): Promise<LegalProcess[]> {
   if (lastSyncAt === 0) {
     if (!syncInFlight) syncInFlight = runSync().finally(() => (syncInFlight = null));
-    await syncInFlight;
   } else if (Date.now() - lastSyncAt > SYNC_INTERVAL_MS && !syncInFlight) {
     syncInFlight = runSync().finally(() => (syncInFlight = null));
   }
   return cachedProcesses;
+}
+
+/** Ainda não terminou a primeira sincronização desde que o processo subiu. */
+export function isProcessesSyncPending(): boolean {
+  return lastSyncAt === 0;
 }

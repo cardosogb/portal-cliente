@@ -1,7 +1,8 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { advboxClient } from "../integrations/advboxAdapter";
-import { DEADLINES_WINDOW_DAYS } from "../integrations/publicationsCache";
+import { DEADLINES_WINDOW_DAYS, isDeadlinesSyncPending } from "../integrations/publicationsCache";
+import { isProcessesSyncPending } from "../integrations/processesCache";
 import { daysSinceLastMovement, isStale, STALE_DAYS_THRESHOLD } from "../integrations/processHealth";
 import { mockClients, mockSatisfaction, mockStaffUsers } from "@portal/shared";
 import { requireAccessLevel, requireAuth, requireRole, type AuthedRequest } from "../auth";
@@ -9,6 +10,12 @@ import { getRecentAccess, recordAccess } from "../auditLog";
 import { asyncHandler } from "../middleware/asyncHandler";
 
 export const adminRouter = Router();
+
+// No modo mockado (sem token do ADVBOX) não existe sincronização nenhuma
+// pra esperar — os caches reais (`processesCache`/`publicationsCache`)
+// nem chegam a ser usados nesse modo, então `isProcessesSyncPending()`
+// ficaria preso em "true" pra sempre sem essa guarda.
+const usingRealAdvbox = !!process.env.ADVBOX_API_TOKEN;
 
 adminRouter.use(requireAuth, requireRole("escritorio"));
 adminRouter.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 120, standardHeaders: true, legacyHeaders: false }));
@@ -52,6 +59,10 @@ adminRouter.get("/overview", asyncHandler(async (_req, res) => {
     staleDaysThreshold: STALE_DAYS_THRESHOLD,
     rows,
     satisfaction: mockSatisfaction,
+    // true só na primeira sincronização depois do servidor subir (pode
+    // levar alguns minutos com ~30 mil processos reais) — o painel
+    // interno mostra um aviso em vez de tabela vazia ou carregando preso.
+    syncing: usingRealAdvbox && isProcessesSyncPending(),
   });
 }));
 
@@ -124,5 +135,6 @@ adminRouter.get("/executive-overview", requireAccessLevel("executivo"), asyncHan
       // só "o que está batendo primeiro".
       nearest: deadlines.slice(0, 15),
     },
+    syncing: usingRealAdvbox && (isProcessesSyncPending() || isDeadlinesSyncPending()),
   });
 }));

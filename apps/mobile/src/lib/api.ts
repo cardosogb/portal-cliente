@@ -105,6 +105,7 @@ export interface AdminOverview {
   staleDaysThreshold: number;
   rows: AdminOverviewRow[];
   satisfaction: Array<{ lawyerName: string; averageScore: number; responseCount: number }>;
+  syncing: boolean;
 }
 
 export function getAdminOverview() {
@@ -140,6 +141,7 @@ export interface ExecutiveOverview {
       court: string;
     }>;
   };
+  syncing: boolean;
 }
 
 export function getExecutiveOverview() {

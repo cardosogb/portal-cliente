@@ -81,6 +81,14 @@ export default function ExecutiveDashboardPage() {
     });
   }, [router]);
 
+  // Mesma lógica do painel interno: primeira sincronização com o ADVBOX
+  // pode levar alguns minutos, então tenta de novo sozinho até chegar.
+  useEffect(() => {
+    if (!data?.syncing) return;
+    const timer = setTimeout(() => getExecutiveOverview().then(setData), 15_000);
+    return () => clearTimeout(timer);
+  }, [data?.syncing]);
+
   useEffect(() => {
     if (!data) return;
     // Começa com as barras em 0 e só deixa crescer num próximo quadro —
@@ -135,6 +143,15 @@ export default function ExecutiveDashboardPage() {
         </p>
 
         {!data && <p>Carregando…</p>}
+        {data?.syncing && (
+          <div className="card" style={{ marginBottom: 20, borderColor: "#e8c78a", background: "#fbf3e4" }}>
+            <p style={{ margin: 0, fontWeight: 600 }}>Sincronizando com o ADVBOX…</p>
+            <p style={{ margin: "4px 0 0", fontSize: "0.85rem", color: "var(--text-muted)" }}>
+              Primeira sincronização depois do servidor subir — pode levar alguns minutos. Essa página atualiza
+              sozinha quando terminar.
+            </p>
+          </div>
+        )}
         {data && (
           <>
             <div className="stagger-fade" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12, marginBottom: 24 }}>
