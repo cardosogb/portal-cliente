@@ -32,7 +32,22 @@
       ]
     ],
     "extra": {
-      "apiUrl": "https://portal-cliente-bxd2.onrender.com"
+      "apiUrl": "https://portal-cliente-bxd2.onrender.com",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "54aee208-2fcc-46c3-bd0a-c899251e77bd"
+      }
+    },
+    "owner": "cardoso.gc",
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/54aee208-2fcc-46c3-bd0a-c899251e77bd"
     }
   }
 }
