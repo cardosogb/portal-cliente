@@ -32,6 +32,10 @@ export default function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
+  // Desmarcado por padrão: celular pode ser roubado/emprestado, então o
+  // mais seguro é exigir login de novo a cada vez que o app é fechado, a
+  // não ser que a pessoa escolha explicitamente manter a sessão.
+  const [keepConnected, setKeepConnected] = useState(false);
 
   // Login persistente: se já existe um token salvo, confirma com a API (pode
   // ter expirado ou sido revogado) e, se ainda for válido, pula a tela de
@@ -61,7 +65,7 @@ export default function LoginScreen() {
     setError(null);
     setLoading(true);
     try {
-      const data = await login(cpf, birthDate);
+      const data = await login(cpf, birthDate, keepConnected);
       router.replace(data.role === "escritorio" ? "/admin" : "/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao entrar.");
@@ -148,6 +152,23 @@ export default function LoginScreen() {
           março → 0503.
         </Text>
 
+        <Pressable
+          style={styles.checkboxRow}
+          onPress={() => setKeepConnected((v) => !v)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: keepConnected }}
+          hitSlop={8}
+        >
+          <View style={[styles.checkbox, keepConnected && styles.checkboxChecked]}>
+            {keepConnected && <Text style={styles.checkboxMark}>✓</Text>}
+          </View>
+          <Text style={styles.checkboxLabel}>Manter conectado neste aparelho</Text>
+        </Pressable>
+        <Text style={styles.hintSmall}>
+          Só marque em um celular seu — assim você não precisa digitar de novo toda vez que abrir o
+          app. Em aparelho emprestado ou compartilhado, deixe desmarcado.
+        </Text>
+
         {error && <Text style={styles.error}>{error}</Text>}
 
         <Pressable
@@ -192,6 +213,19 @@ const styles = StyleSheet.create({
   fieldStatusOk: { color: colors.brassLight, fontSize: 12, fontWeight: "600", marginTop: 4 },
   fieldStatusPending: { color: colors.fog2, fontSize: 12, marginTop: 4 },
   error: { color: "#f2a6a6", marginTop: 12 },
+  checkboxRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 18 },
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 5,
+    borderWidth: 2,
+    borderColor: colors.fog2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkboxChecked: { backgroundColor: colors.brass, borderColor: colors.brass },
+  checkboxMark: { color: colors.white, fontSize: 14, fontWeight: "700" },
+  checkboxLabel: { color: colors.white, fontSize: 14 },
   button: {
     backgroundColor: colors.brass,
     borderRadius: 8,

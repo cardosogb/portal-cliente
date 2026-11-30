@@ -14,15 +14,33 @@ const API_URL =
   "http://localhost:4000";
 const TOKEN_KEY = "portal_token";
 
+// Quando a pessoa NÃO marca "Manter conectado", o token fica só aqui —
+// em memória, nunca vai pro disco (AsyncStorage). Assim, fechar o app
+// derruba a sessão de verdade (nada pra um celular roubado/emprestado
+// reabrir sozinho), sem precisar de nenhuma lógica extra de expiração:
+// a variável simplesmente deixa de existir quando o processo do app
+// morre, igual uma aba anônima do navegador.
+let memoryToken: string | null = null;
+
 export async function getToken(): Promise<string | null> {
+  if (memoryToken) return memoryToken;
   return AsyncStorage.getItem(TOKEN_KEY);
 }
 
-export async function setToken(token: string) {
-  await AsyncStorage.setItem(TOKEN_KEY, token);
+export async function setToken(token: string, persist: boolean) {
+  if (persist) {
+    memoryToken = null;
+    await AsyncStorage.setItem(TOKEN_KEY, token);
+  } else {
+    // Garante que não sobra sessão persistida de um login anterior com
+    // "Manter conectado" marcado.
+    memoryToken = token;
+    await AsyncStorage.removeItem(TOKEN_KEY);
+  }
 }
 
 export async function clearToken() {
+  memoryToken = null;
   await AsyncStorage.removeItem(TOKEN_KEY);
 }
 
@@ -50,12 +68,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return res.json();
 }
 
-export async function login(cpf: string, birthDate: string) {
+export async function login(cpf: string, birthDate: string, keepConnected: boolean) {
   const data = await request<{ token: string; role: string; client?: { name: string } }>("/auth/login", {
     method: "POST",
     body: JSON.stringify({ cpf, birthDate }),
   });
-  await setToken(data.token);
+  await setToken(data.token, keepConnected);
   return data;
 }
 
