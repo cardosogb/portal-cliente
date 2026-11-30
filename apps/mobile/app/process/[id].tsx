@@ -43,9 +43,10 @@ export default function ProcessScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 40 }}>
-      <Text style={styles.meta}>
-        {areaLabel(process.area)} · {process.court}
-      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+        <Text style={styles.areaTag}>{areaLabel(process.area)}</Text>
+        <Text style={styles.meta}>{process.court}</Text>
+      </View>
       <Text style={styles.title}>Processo nº {process.number}</Text>
       {process.startedAt && (
         <Text style={styles.mutedSmall}>Entrou na Justiça em: {formatDatePtBR(process.startedAt)}</Text>
@@ -54,7 +55,7 @@ export default function ProcessScreen() {
         <Text style={styles.mutedSmall}>Advogado(a) responsável: {process.lawyerName}</Text>
       )}
       <Text style={styles.mutedSmall}>
-        Fase atual: {process.currentPhase} — {phaseExplanation(process.currentPhase)}
+        Fase atual: {process.currentPhase}. {phaseExplanation(process.currentPhase)}
       </Text>
 
       <FadeInView style={styles.actionCard}>
@@ -127,6 +128,16 @@ export default function ProcessScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.fog, padding: 16 },
   meta: { color: colors.textMuted, fontSize: 12 },
+  areaTag: {
+    color: colors.textMuted,
+    fontSize: 11,
+    fontWeight: "700",
+    backgroundColor: colors.fog2,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    overflow: "hidden",
+  },
   title: { fontSize: 20, fontWeight: "700", marginVertical: 6 },
   mutedSmall: { color: colors.textMuted, fontSize: 12 },
   actionCard: {

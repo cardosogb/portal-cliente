@@ -133,7 +133,6 @@ export default function LoginPage() {
         </form>
         <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: 16 }}>
           Demo: CPF 12345678909, nascimento 1204 → entra como cliente.
-          CPF 11122233396 (ou telefone 27998210707), nascimento 2207 → entra no painel interno.
         </p>
         <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 12, textAlign: "center" }}>
           <Link href="/ajuda" style={{ color: "inherit" }}>

@@ -93,13 +93,14 @@ export default function DashboardPage() {
             <Link key={p.id} href={`/processes/${p.id}`} className="card" style={{ display: "block", textDecoration: "none" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", gap: 8, flexWrap: "wrap" }}>
                 <div style={{ minWidth: 0 }}>
-                  <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                    {areaLabel(p.area)} · {p.court}
-                  </p>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                    <span className="pill pill-neutral">{areaLabel(p.area)}</span>
+                    <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>{p.court}</span>
+                  </div>
                   <h2 className="serif" style={{ margin: "4px 0", fontSize: "1.15rem" }}>
                     Processo nº {p.number}
                   </h2>
-                  <p style={{ margin: 0, fontSize: "0.9rem" }}>{statusLabel(p.status)} — {p.currentPhase}</p>
+                  <p style={{ margin: 0, fontSize: "0.9rem" }}>{statusLabel(p.status)}. {p.currentPhase}</p>
                 </div>
                 <span
                   className={

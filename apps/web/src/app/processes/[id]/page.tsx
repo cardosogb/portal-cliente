@@ -147,9 +147,10 @@ export default function ProcessPage() {
         </Link>
       </nav>
       <main className="container">
-        <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)" }}>
-          {areaLabel(process.area)} · {process.court}
-        </p>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <span className="pill pill-neutral">{areaLabel(process.area)}</span>
+          <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>{process.court}</span>
+        </div>
         {process.startedAt && (
           <p style={{ margin: "2px 0 0", fontSize: "0.8rem", color: "var(--text-muted)" }}>
             Entrou na Justiça em: {formatDatePtBR(process.startedAt)}
@@ -173,7 +174,7 @@ export default function ProcessPage() {
           </button>
         </div>
         <p style={{ margin: "0 0 4px", fontSize: "0.85rem", color: "var(--text-muted)" }}>
-          Fase atual: <strong>{process.currentPhase}</strong> — {phaseExplanation(process.currentPhase)}
+          Fase atual: <strong>{process.currentPhase}</strong>. {phaseExplanation(process.currentPhase)}
         </p>
         <PhaseSteps currentPhase={process.currentPhase} />
 
