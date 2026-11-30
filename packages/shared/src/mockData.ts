@@ -91,11 +91,13 @@ export const mockStaffUsers: StaffUser[] = [
     id: "staff_gabriel",
     name: "Gabriel Cardoso",
     title: "Proprietário e Analista",
-    cpf: "171.641.587-03",
-    phone: "",
+    cpf: "",
+    // Telefone do cadastro de usuários do ADVBOX (/settings), mesmo padrão
+    // de login do resto da equipe (telefone + nascimento, sem CPF).
+    phone: "+55 27 99694-1400",
     // Só o dia/mês (18/10) importa pro login — ano é só um valor plausível.
     birthDate: "1995-10-18",
-    email: "",
+    email: "suporte@fernandomiranda.com.br",
     accessLevel: "executivo",
   },
 ];
