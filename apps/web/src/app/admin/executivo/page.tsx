@@ -228,7 +228,6 @@ export default function ExecutiveDashboardPage() {
                     <th>Ativos</th>
                     <th>Concluídos</th>
                     <th>Parados</th>
-                    <th>Satisfação</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -239,9 +238,6 @@ export default function ExecutiveDashboardPage() {
                       <td style={{ fontVariantNumeric: "tabular-nums" }}>{s.concludedProcesses}</td>
                       <td style={{ fontVariantNumeric: "tabular-nums", color: s.staleProcesses > 0 ? "var(--wine)" : undefined }}>
                         {s.staleProcesses}
-                      </td>
-                      <td>
-                        {s.averageScore !== null ? `${s.averageScore.toFixed(1)} ★ (${s.responseCount})` : "—"}
                       </td>
                     </tr>
                   ))}

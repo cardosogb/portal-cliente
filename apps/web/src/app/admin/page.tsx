@@ -289,16 +289,6 @@ export default function AdminPage() {
               </div>
             )}
 
-            <h2 className="serif">Satisfação consolidada por advogado</h2>
-            <div className="stagger-fade" style={{ display: "grid", gap: 8 }}>
-              {data.satisfaction.map((s) => (
-                <div key={s.lawyerName} className="card" style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span>{s.lawyerName}</span>
-                  <span>{s.averageScore.toFixed(1)} ★ ({s.responseCount} respostas)</span>
-                </div>
-              ))}
-            </div>
-
             <div style={{ marginTop: 24 }}>
               <button className="btn-secondary" onClick={toggleAuditLog}>
                 {showAuditLog ? "Ocultar" : "Ver"} log de acessos ao painel

@@ -1,4 +1,4 @@
-import type { Client, LegalProcess, SatisfactionSurveyResult, StaffUser } from "./types";
+import type { Client, LegalProcess, StaffUser } from "./types";
 
 export const mockClients: Client[] = [
   {
@@ -218,9 +218,4 @@ export const mockProcesses: LegalProcess[] = [
       },
     ],
   },
-];
-
-export const mockSatisfaction: SatisfactionSurveyResult[] = [
-  { lawyerName: "Dra. Fernanda Lima", averageScore: 4.7, responseCount: 32 },
-  { lawyerName: "Dr. Ricardo Alves", averageScore: 4.9, responseCount: 21 },
 ];

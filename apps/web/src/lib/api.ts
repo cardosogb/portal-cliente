@@ -93,7 +93,6 @@ export interface AdminOverview {
     daysSinceLastMovement: number | null;
     isStale: boolean;
   }>;
-  satisfaction: Array<{ lawyerName: string; averageScore: number; responseCount: number }>;
   syncing: boolean;
 }
 
@@ -126,8 +125,6 @@ export interface ExecutiveOverview {
     activeProcesses: number;
     concludedProcesses: number;
     staleProcesses: number;
-    averageScore: number | null;
-    responseCount: number;
   }>;
   team: Array<{ name: string; title: string; accessLevel: "padrao" | "executivo" }>;
   deadlines: {

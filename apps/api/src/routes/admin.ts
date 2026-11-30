@@ -4,7 +4,7 @@ import { advboxClient } from "../integrations/advboxAdapter";
 import { DEADLINES_WINDOW_DAYS, isDeadlinesSyncPending } from "../integrations/publicationsCache";
 import { isProcessesSyncPending } from "../integrations/processesCache";
 import { daysSinceLastMovement, isStale, STALE_DAYS_THRESHOLD } from "../integrations/processHealth";
-import { mockClients, mockSatisfaction, mockStaffUsers } from "@portal/shared";
+import { mockClients, mockStaffUsers } from "@portal/shared";
 import { requireAccessLevel, requireAuth, requireRole, type AuthedRequest } from "../auth";
 import { getRecentAccess, recordAccess } from "../auditLog";
 import { asyncHandler } from "../middleware/asyncHandler";
@@ -58,7 +58,6 @@ adminRouter.get("/overview", asyncHandler(async (_req, res) => {
     staleProcessesCount,
     staleDaysThreshold: STALE_DAYS_THRESHOLD,
     rows,
-    satisfaction: mockSatisfaction,
     // true só na primeira sincronização depois do servidor subir (pode
     // levar alguns minutos com ~30 mil processos reais) — o painel
     // interno mostra um aviso em vez de tabela vazia ou carregando preso.
@@ -88,19 +87,17 @@ adminRouter.get("/executive-overview", requireAccessLevel("executivo"), asyncHan
 
   const staleCount = processes.filter(isStale).length;
 
-  // Performance por advogado: cruza a pesquisa de satisfação com a
-  // carteira de processos de cada um.
-  const lawyerNames = new Set([...mockSatisfaction.map((s) => s.lawyerName), ...processes.map((p) => p.lawyerName)]);
+  // Performance por advogado: carteira de processos de cada um. A
+  // avaliação de satisfação não entra aqui — o escritório não usa esse
+  // recurso no app, a avaliação é sempre feita pessoalmente com o cliente.
+  const lawyerNames = new Set(processes.map((p) => p.lawyerName));
   const staffPerformance = [...lawyerNames].map((lawyerName) => {
     const owned = processes.filter((p) => p.lawyerName === lawyerName);
-    const satisfaction = mockSatisfaction.find((s) => s.lawyerName === lawyerName);
     return {
       lawyerName,
       activeProcesses: owned.filter((p) => p.status === "em_andamento").length,
       concludedProcesses: owned.filter((p) => p.status === "concluido").length,
       staleProcesses: owned.filter(isStale).length,
-      averageScore: satisfaction?.averageScore ?? null,
-      responseCount: satisfaction?.responseCount ?? 0,
     };
   });
 

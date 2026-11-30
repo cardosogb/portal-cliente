@@ -155,9 +155,6 @@ export default function ExecutivoScreen() {
                   Parados: {s.staleProcesses}
                 </Text>
               </Text>
-              <Text style={styles.meta}>
-                {s.averageScore !== null ? `${s.averageScore.toFixed(1)} ★ (${s.responseCount})` : "Sem avaliações"}
-              </Text>
             </FadeInView>
           ))}
 

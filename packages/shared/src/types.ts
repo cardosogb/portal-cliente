@@ -114,12 +114,6 @@ export interface LegalProcess {
   documents: ProcessDocument[];
 }
 
-export interface SatisfactionSurveyResult {
-  lawyerName: string;
-  averageScore: number; // 0-5
-  responseCount: number;
-}
-
 export interface NotificationTemplate {
   id: string;
   channel: "whatsapp";
