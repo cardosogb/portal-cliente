@@ -1,4 +1,4 @@
-import type { Client, LegalProcess, StaffUser } from "./types";
+import type { Client, LegalProcess } from "./types";
 
 export const mockClients: Client[] = [
   {
@@ -18,87 +18,6 @@ export const mockClients: Client[] = [
     email: "joao.pereira@example.com",
     phone: "+55 11 99876-5432",
     lastAccessAt: "2026-08-11T09:10:00-03:00",
-  },
-];
-
-/**
- * Contas do escritório com acesso ao painel interno. O login identifica
- * automaticamente esse perfil pelo CPF ou telefone — não existe cadastro
- * manual dentro do portal nem um botão para "entrar como equipe".
- *
- * `accessLevel: "executivo"` é quem vê o dashboard de desenvolvimento do
- * escritório (equipe + processos), em /admin/executivo — hoje só
- * TI, Diretor(a) e CEO.
- */
-export const mockStaffUsers: StaffUser[] = [
-  {
-    id: "staff_leandro",
-    name: "Leandro Fernando Miranda",
-    title: "CEO",
-    cpf: "",
-    // Telefone veio do cadastro de usuários do ADVBOX (/settings); sem CPF
-    // cadastrado lá, o login é só por telefone + nascimento.
-    phone: "+55 27 99612-0707",
-    birthDate: "1981-10-07",
-    email: "leandro@fernandomiranda.com.br",
-    accessLevel: "executivo",
-  },
-  {
-    id: "staff_michelle",
-    name: "Michelle Santos Cardoso",
-    title: "Diretora",
-    cpf: "",
-    phone: "+55 27 99822-5354",
-    // Só o dia/mês (27/05) foi informado — ano é só um valor plausível.
-    birthDate: "1985-05-27",
-    email: "financeiro@fernandomiranda.com.br",
-    accessLevel: "executivo",
-  },
-  {
-    id: "staff_kamila",
-    name: "Kamila Oliveira",
-    title: "Gestora",
-    cpf: "",
-    phone: "+55 27 99872-9483",
-    // Só o dia/mês (06/12) foi informado — ano é só um valor plausível.
-    birthDate: "1985-12-06",
-    email: "previdenciario@fernandomiranda.com.br",
-    accessLevel: "executivo",
-  },
-  {
-    id: "staff_larissa",
-    name: "Larissa Nascimento",
-    title: "Gestora",
-    cpf: "",
-    phone: "+55 27 99708-8709",
-    // Só o dia/mês (06/05) foi informado — ano é só um valor plausível.
-    birthDate: "1985-05-06",
-    email: "previdenciario02@fernandomiranda.com.br",
-    accessLevel: "executivo",
-  },
-  {
-    id: "staff_patricia",
-    name: "Patricia Silva da Cruz",
-    title: "Gestora",
-    cpf: "",
-    phone: "+55 27 99810-9208",
-    // Só o dia/mês (29/10) foi informado — ano é só um valor plausível.
-    birthDate: "1985-10-29",
-    email: "trabalhista@fernandomiranda.com.br",
-    accessLevel: "executivo",
-  },
-  {
-    id: "staff_gabriel",
-    name: "Gabriel Cardoso",
-    title: "Proprietário e Analista",
-    cpf: "",
-    // Telefone do cadastro de usuários do ADVBOX (/settings), mesmo padrão
-    // de login do resto da equipe (telefone + nascimento, sem CPF).
-    phone: "+55 27 99694-1400",
-    // Só o dia/mês (18/10) importa pro login — ano é só um valor plausível.
-    birthDate: "1995-10-18",
-    email: "suporte@fernandomiranda.com.br",
-    accessLevel: "executivo",
   },
 ];
 

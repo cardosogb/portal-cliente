@@ -4,9 +4,10 @@ import { advboxClient } from "../integrations/advboxAdapter";
 import { DEADLINES_WINDOW_DAYS, isDeadlinesSyncPending } from "../integrations/publicationsCache";
 import { isProcessesSyncPending } from "../integrations/processesCache";
 import { daysSinceLastMovement, isStale, STALE_DAYS_THRESHOLD } from "../integrations/processHealth";
-import { mockClients, mockStaffUsers } from "@portal/shared";
+import { mockClients } from "@portal/shared";
 import { requireAccessLevel, requireAuth, requireRole, type AuthedRequest } from "../auth";
 import { getRecentAccess, recordAccess } from "../auditLog";
+import { staffDirectory } from "../integrations/staffDirectory";
 import { asyncHandler } from "../middleware/asyncHandler";
 
 export const adminRouter = Router();
@@ -22,9 +23,10 @@ adminRouter.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 120, standardHeader
 
 // Toda requisição autenticada de equipe ao painel fica registrada aqui
 // (quem, o quê, quando) — ver auditLog.ts.
-adminRouter.use((req: AuthedRequest, res, next) => {
+adminRouter.use(async (req: AuthedRequest, res, next) => {
   const staffId = req.session?.staffId ?? "—";
-  const staffName = mockStaffUsers.find((s) => s.id === staffId)?.name ?? staffId;
+  const allStaff = await staffDirectory.listStaff();
+  const staffName = allStaff.find((s) => s.id === staffId)?.name ?? staffId;
   recordAccess({ staffId, staffName, action: `${req.method} ${req.path}`, ip: req.ip ?? "—" });
   next();
 });
@@ -101,7 +103,7 @@ adminRouter.get("/executive-overview", requireAccessLevel("executivo"), asyncHan
     };
   });
 
-  const team = mockStaffUsers.map((s) => ({
+  const team = (await staffDirectory.listStaff()).map((s) => ({
     name: s.name,
     title: s.title,
     accessLevel: s.accessLevel,

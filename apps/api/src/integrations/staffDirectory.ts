@@ -1,32 +1,79 @@
 /**
  * Fonte de dados de quem trabalha no escritório (equipe interna).
  *
- * Hoje implementada com dados mockados. Quando a API real for conectada —
- * seja o próprio ADVBOX (que já tem um cadastro de usuários/advogados) ou
- * um diretório de funcionários separado — basta trocar
- * `MockStaffDirectoryClient` por uma implementação que consulte essa fonte,
- * mantendo a mesma interface `StaffDirectoryClient`.
+ * A equipe real vem de `STAFF_DIRECTORY_JSON` (variável de ambiente, nunca
+ * commitada — ver apps/api/.env, gitignored) em vez de estar no código-fonte:
+ * nomes, telefone e data de nascimento da equipe executiva são credenciais
+ * de login de verdade, e um arquivo versionado no git é visível pra
+ * qualquer pessoa com acesso ao repositório, hoje ou no futuro. Sem essa
+ * variável definida (modo demo/local, sem token do ADVBOX), cai numa
+ * equipe fictícia só para testar o painel interno.
  *
  * IMPORTANTE: não existe (nem deve existir) cadastro manual de funcionário
- * dentro do portal. Assim que a pessoa aparecer na fonte de dados real, ela
- * já consegue entrar — o "cadastro" é automático, no primeiro login. A
- * identificação usa CPF OU telefone (o que for mais fácil para a pessoa
- * lembrar) + data de nascimento (DDMM), no mesmo padrão do login do
- * cliente. Isso evita depender de alguém do escritório lembrar de criar
- * uma conta manualmente toda vez que é contratada uma pessoa nova.
+ * dentro do portal. A identificação usa CPF OU telefone (o que for mais
+ * fácil para a pessoa lembrar) + data de nascimento (DDMM), no mesmo
+ * padrão do login do cliente.
  */
-import {
-  mockStaffUsers,
-  onlyDigits,
-  birthDateToDDMM,
-  type StaffUser,
-} from "@portal/shared";
+import { onlyDigits, birthDateToDDMM, type StaffUser } from "@portal/shared";
 
 export interface StaffDirectoryClient {
   getStaffByIdentifierAndBirthDate(
     identifier: string,
     birthDateDDMM: string
   ): Promise<StaffUser | null>;
+  listStaff(): Promise<StaffUser[]>;
+}
+
+/**
+ * Equipe de demonstração — só usada quando `STAFF_DIRECTORY_JSON` não está
+ * definida (modo mock/local, sem dados reais). Nomes e dados claramente
+ * fictícios, de propósito.
+ */
+const DEMO_STAFF_USERS: StaffUser[] = [
+  {
+    id: "demo_staff_advogado",
+    name: "Leandro Miranda",
+    title: "Advogado",
+    cpf: "111.222.333-96",
+    phone: "+55 27 99821-0707",
+    birthDate: "1980-07-22",
+    email: "leandro@example.com",
+    accessLevel: "padrao",
+  },
+  {
+    id: "demo_staff_diretora",
+    name: "Camila Fontes",
+    title: "Diretora",
+    cpf: "333.444.555-16",
+    phone: "+55 27 98822-3344",
+    birthDate: "1978-05-09",
+    email: "diretoria@example.com",
+    accessLevel: "executivo",
+  },
+  {
+    id: "demo_staff_ceo",
+    name: "Fernando Miranda",
+    title: "CEO",
+    cpf: "444.555.666-27",
+    phone: "+55 27 98833-4455",
+    birthDate: "1972-11-03",
+    email: "fernando@example.com",
+    accessLevel: "executivo",
+  },
+];
+
+function loadStaffUsers(): StaffUser[] {
+  const raw = process.env.STAFF_DIRECTORY_JSON;
+  if (!raw) return DEMO_STAFF_USERS;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) throw new Error("não é uma lista");
+    return parsed as StaffUser[];
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error("[staffDirectory] STAFF_DIRECTORY_JSON inválida, usando equipe de demonstração:", err);
+    return DEMO_STAFF_USERS;
+  }
 }
 
 /**
@@ -40,18 +87,22 @@ function samePhone(a: string, b: string): boolean {
   return da.length === 11 && da === db;
 }
 
-class MockStaffDirectoryClient implements StaffDirectoryClient {
+class EnvStaffDirectoryClient implements StaffDirectoryClient {
   async getStaffByIdentifierAndBirthDate(
     identifier: string,
     birthDateDDMM: string
   ): Promise<StaffUser | null> {
     const idDigits = onlyDigits(identifier);
-    const staff = mockStaffUsers.find(
+    const staff = loadStaffUsers().find(
       (s) => onlyDigits(s.cpf) === idDigits || samePhone(s.phone, identifier)
     );
     if (!staff || birthDateToDDMM(staff.birthDate) !== birthDateDDMM) return null;
     return staff;
   }
+
+  async listStaff(): Promise<StaffUser[]> {
+    return loadStaffUsers();
+  }
 }
 
-export const staffDirectory: StaffDirectoryClient = new MockStaffDirectoryClient();
+export const staffDirectory: StaffDirectoryClient = new EnvStaffDirectoryClient();
