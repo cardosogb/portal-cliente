@@ -30,6 +30,33 @@ export function signSession(session: Omit<AuthSession, "token">): { token: strin
   return { token, jti };
 }
 
+/**
+ * Token separado (não é a sessão) para o link de download de um
+ * documento específico. Clicar num link é uma navegação comum (`<a
+ * href>`), que não manda cabeçalho `Authorization` — só cookie, que nem
+ * todo front-end usa. Em vez de aceitar a sessão de 7 dias como query
+ * string (ficaria em histórico do navegador e logs de proxy, servindo
+ * pra qualquer coisa na API caso vazasse), esse token só abre ESTE
+ * documento, expira em 5 minutos, e a permissão (dono do processo ou
+ * equipe) já foi checada no momento em que ele foi emitido.
+ */
+export function signDownloadToken(processId: string, docId: string): string {
+  return jwt.sign({ typ: "download", processId, docId }, JWT_SECRET, { expiresIn: "5m" });
+}
+
+export function verifyDownloadToken(
+  token: string,
+  processId: string,
+  docId: string
+): boolean {
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as { typ?: string; processId?: string; docId?: string };
+    return decoded.typ === "download" && decoded.processId === processId && decoded.docId === docId;
+  } catch {
+    return false;
+  }
+}
+
 export interface AuthedRequest extends Request {
   session?: AuthSession;
   sessionJti?: string;

@@ -81,6 +81,20 @@ export function getProcess(id: string) {
   return request<{ process: LegalProcess }>(`/processes/${id}`);
 }
 
+/**
+ * Retorna a URL absoluta e já pronta pra abrir/baixar este documento,
+ * com um token de vida curta (5 min) específico pra ele — ver auth.ts
+ * na API. Não dá pra usar `doc.url` direto num `<a href>`: ele é um
+ * caminho relativo à API (domínio diferente do site), e um link assim
+ * não manda o cookie de sessão mesmo se fosse absoluto.
+ */
+export async function getDocumentDownloadUrl(processId: string, docId: string): Promise<string> {
+  const { token } = await request<{ token: string }>(
+    `/processes/${processId}/documents/${docId}/download-token`
+  );
+  return `${API_URL}/processes/${processId}/documents/${docId}/download?token=${encodeURIComponent(token)}`;
+}
+
 export interface AdminOverview {
   staleProcessesCount: number;
   staleDaysThreshold: number;

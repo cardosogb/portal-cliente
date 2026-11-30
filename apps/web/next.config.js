@@ -6,7 +6,7 @@ const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 // página, o navegador recusa a carregar/rodar coisa de fora dessa lista).
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self'",
   // O site carrega a fonte (Fraunces/Work Sans) do Google Fonts — precisa
   // liberar esse domínio explicitamente, senão o navegador bloqueia.
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",

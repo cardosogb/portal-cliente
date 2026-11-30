@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as SecureStore from "expo-secure-store";
 import Constants from "expo-constants";
 import type { LegalProcess } from "@portal/shared";
 
@@ -15,33 +15,38 @@ const API_URL =
 const TOKEN_KEY = "portal_token";
 
 // Quando a pessoa NÃO marca "Manter conectado", o token fica só aqui —
-// em memória, nunca vai pro disco (AsyncStorage). Assim, fechar o app
-// derruba a sessão de verdade (nada pra um celular roubado/emprestado
-// reabrir sozinho), sem precisar de nenhuma lógica extra de expiração:
-// a variável simplesmente deixa de existir quando o processo do app
-// morre, igual uma aba anônima do navegador.
+// em memória, nunca vai pro disco. Assim, fechar o app derruba a sessão
+// de verdade (nada pra um celular roubado/emprestado reabrir sozinho),
+// sem precisar de nenhuma lógica extra de expiração: a variável
+// simplesmente deixa de existir quando o processo do app morre, igual
+// uma aba anônima do navegador.
+//
+// Quando a pessoa marca, o token persiste no Keychain (iOS) / Keystore
+// (Android) via expo-secure-store — armazenamento criptografado do
+// próprio sistema, diferente do AsyncStorage (que grava em texto puro
+// no disco do app).
 let memoryToken: string | null = null;
 
 export async function getToken(): Promise<string | null> {
   if (memoryToken) return memoryToken;
-  return AsyncStorage.getItem(TOKEN_KEY);
+  return SecureStore.getItemAsync(TOKEN_KEY);
 }
 
 export async function setToken(token: string, persist: boolean) {
   if (persist) {
     memoryToken = null;
-    await AsyncStorage.setItem(TOKEN_KEY, token);
+    await SecureStore.setItemAsync(TOKEN_KEY, token);
   } else {
     // Garante que não sobra sessão persistida de um login anterior com
     // "Manter conectado" marcado.
     memoryToken = token;
-    await AsyncStorage.removeItem(TOKEN_KEY);
+    await SecureStore.deleteItemAsync(TOKEN_KEY);
   }
 }
 
 export async function clearToken() {
   memoryToken = null;
-  await AsyncStorage.removeItem(TOKEN_KEY);
+  await SecureStore.deleteItemAsync(TOKEN_KEY);
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {

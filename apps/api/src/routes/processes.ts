@@ -1,9 +1,8 @@
-import type { NextFunction, Response } from "express";
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { advboxClient } from "../integrations/advboxAdapter";
-import { requireAuth, type AuthedRequest } from "../auth";
+import { requireAuth, signDownloadToken, verifyDownloadToken, type AuthedRequest } from "../auth";
 import { validateParams } from "../middleware/validate";
 import { asyncHandler } from "../middleware/asyncHandler";
 
@@ -62,24 +61,13 @@ const documentDownloadParams = z.object({
 });
 
 /**
- * Clicar num link de download é uma navegação comum (`<a href>` ou
- * `window.open`), que não manda cabeçalho `Authorization` — só cookie, que
- * nem todo front-end usa (ex.: uma página estática simples, sem servidor
- * próprio). Por isso, só nesta rota, aceitamos o token também por query
- * string (`?token=`) como alternativa ao header. Não existe nas outras
- * rotas — token na URL fica em histórico do navegador e logs de proxy,
- * então o uso é restrito a este link de download pontual e de vida curta.
+ * Emite o token de download (ver auth.ts) depois de checar aqui, com a
+ * sessão normal, que a pessoa pode ver esse processo e que o documento é
+ * dele. O link de download em si usa esse token, não a sessão.
  */
-function requireAuthViaHeaderOrQueryToken(req: AuthedRequest, res: Response, next: NextFunction) {
-  if (!req.headers.authorization && typeof req.query.token === "string") {
-    req.headers.authorization = `Bearer ${req.query.token}`;
-  }
-  return requireAuth(req, res, next);
-}
-
 processesRouter.get(
-  "/:id/documents/:docId/download",
-  requireAuthViaHeaderOrQueryToken,
+  "/:id/documents/:docId/download-token",
+  requireAuth,
   validateParams(documentDownloadParams),
   asyncHandler(async (req: AuthedRequest, res) => {
     const process = await advboxClient.getProcess(req.params.id);
@@ -89,6 +77,27 @@ processesRouter.get(
     const belongsToProcess = process.documents.some((d) => d.id === req.params.docId);
     if (!belongsToProcess) {
       return res.status(404).json({ error: "Documento não encontrado." });
+    }
+    const token = signDownloadToken(req.params.id, req.params.docId);
+    return res.json({ token });
+  })
+);
+
+/**
+ * Clicar num link de download é uma navegação comum (`<a href>` ou
+ * `window.open`), que não manda cabeçalho `Authorization`. Por isso esta
+ * rota não usa `requireAuth`: a permissão já foi checada em
+ * `/download-token`, acima, e o token aqui (`?token=`) só serve pra ESTE
+ * documento por 5 minutos — diferente da sessão de 7 dias, não dá pra
+ * reusar pra mais nada caso vaze em histórico do navegador ou log de proxy.
+ */
+processesRouter.get(
+  "/:id/documents/:docId/download",
+  validateParams(documentDownloadParams),
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const token = req.query.token;
+    if (typeof token !== "string" || !verifyDownloadToken(token, req.params.id, req.params.docId)) {
+      return res.status(401).json({ error: "Link de download inválido ou expirado." });
     }
     const url = await advboxClient.getDocumentDownloadUrl(req.params.docId);
     if (!url) {

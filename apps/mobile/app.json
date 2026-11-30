@@ -29,7 +29,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#12203D"
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "extra": {
       "apiUrl": "https://portal-cliente-bxd2.onrender.com",

@@ -11,7 +11,7 @@ import {
   whatsappLink,
   pendingActionWhatsappMessage,
 } from "@portal/shared";
-import { getProcess, getSession } from "@/lib/api";
+import { getDocumentDownloadUrl, getProcess, getSession } from "@/lib/api";
 import { Logo } from "@/components/Logo";
 import { PhaseSteps } from "@/components/PhaseSteps";
 import { EmptyState } from "@/components/EmptyState";
@@ -34,7 +34,21 @@ export default function ProcessPage() {
   const [tab, setTab] = useState<Tab>("timeline");
   const [showOriginal, setShowOriginal] = useState<Record<string, boolean>>({});
   const [retryCount, setRetryCount] = useState(0);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const { message: toastMessage, showToast } = useToast();
+
+  async function handleDownload(docId: string) {
+    if (!process || downloadingId) return;
+    setDownloadingId(docId);
+    try {
+      const url = await getDocumentDownloadUrl(process.id, docId);
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch {
+      showToast("Não foi possível abrir este documento agora. Tente de novo.");
+    } finally {
+      setDownloadingId(null);
+    }
+  }
 
   useEffect(() => {
     getSession().then((session) => {
@@ -243,12 +257,21 @@ export default function ProcessPage() {
               />
             ) : (
               process.documents.map((doc) => (
-                <a key={doc.id} href={doc.url} className="card" style={{ display: "block", textDecoration: "none" }}>
+                <button
+                  key={doc.id}
+                  type="button"
+                  onClick={() => handleDownload(doc.id)}
+                  disabled={downloadingId === doc.id}
+                  className="card"
+                  style={{ display: "block", width: "100%", textAlign: "left", border: "none", cursor: "pointer" }}
+                >
                   <span style={{ display: "block" }}>{doc.title}</span>
                   <span style={{ display: "block", marginTop: 4, fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                    {formatDatePtBR(doc.uploadedAt)} · {doc.sizeKb} KB
+                    {downloadingId === doc.id
+                      ? "Abrindo…"
+                      : `${formatDatePtBR(doc.uploadedAt)} · ${doc.sizeKb} KB`}
                   </span>
-                </a>
+                </button>
               ))
             )}
           </div>
