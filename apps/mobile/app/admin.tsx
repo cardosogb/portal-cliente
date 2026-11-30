@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { View, Text, FlatList, Pressable, TextInput, StyleSheet } from "react-native";
 import { useRouter, Stack, Link } from "expo-router";
 import { statusLabel } from "@portal/shared";
@@ -87,7 +87,13 @@ export default function AdminScreen() {
 
   const totalPages = Math.max(1, Math.ceil((filteredRows?.length ?? 0) / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
-  const pagedRows = filteredRows?.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  // Sem isso, a FlatList recebe um array novo (fatia recriada) a cada
+  // render do componente, mesmo quando a página/lista não mudou — faz ela
+  // achar que o conteúdo mudou e re-renderizar os itens visíveis à toa.
+  const pagedRows = useMemo(
+    () => filteredRows?.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filteredRows, safePage]
+  );
 
   function handleSearchChange(value: string) {
     setSearch(value);
@@ -184,7 +190,7 @@ export default function AdminScreen() {
   );
 }
 
-function RowCard({ row, delay }: { row: AdminOverviewRow; delay: number }) {
+const RowCard = memo(function RowCard({ row, delay }: { row: AdminOverviewRow; delay: number }) {
   return (
     <FadeInView delay={delay} style={styles.card}>
       <Text style={styles.rowClient}>{row.clientName}</Text>
@@ -214,7 +220,7 @@ function RowCard({ row, delay }: { row: AdminOverviewRow; delay: number }) {
       </View>
     </FadeInView>
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.fog, padding: 16 },

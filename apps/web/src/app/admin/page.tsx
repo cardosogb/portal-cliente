@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -84,18 +84,27 @@ export default function AdminPage() {
   }
 
   const normalizedSearch = search.trim().toLowerCase();
-  const filteredRows = data?.rows.filter(
-    (r) =>
-      !normalizedSearch ||
-      r.clientName.toLowerCase().includes(normalizedSearch) ||
-      r.processNumber.toLowerCase().includes(normalizedSearch)
-  );
+  // Com dados reais isso filtra até ~8 mil linhas — sem useMemo, rodava de
+  // novo a cada renderização (inclusive as que nada têm a ver com a busca,
+  // como trocar de página), travando a digitação.
+  const filteredRows = useMemo(() => {
+    if (!data) return undefined;
+    return data.rows.filter(
+      (r) =>
+        !normalizedSearch ||
+        r.clientName.toLowerCase().includes(normalizedSearch) ||
+        r.processNumber.toLowerCase().includes(normalizedSearch)
+    );
+  }, [data, normalizedSearch]);
 
   const totalPages = Math.max(1, Math.ceil((filteredRows?.length ?? 0) / PAGE_SIZE));
   // Se uma busca reduz o total de páginas, não deixa a página atual
   // "sumir" num número que não existe mais.
   const safePage = Math.min(page, totalPages);
-  const pagedRows = filteredRows?.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const pagedRows = useMemo(
+    () => filteredRows?.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filteredRows, safePage]
+  );
   const rangeStart = filteredRows && filteredRows.length > 0 ? (safePage - 1) * PAGE_SIZE + 1 : 0;
   const rangeEnd = filteredRows ? Math.min(safePage * PAGE_SIZE, filteredRows.length) : 0;
 
