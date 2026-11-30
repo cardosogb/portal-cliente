@@ -51,7 +51,7 @@ export default function PrivacyPage() {
         </Section>
 
         <Section title="Como protegemos seus dados">
-          <ul style={{ margin: 0, paddingLeft: 20 }}>
+          <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc" }}>
             <li>A senha de acesso fica guardada de forma que ninguém no escritório consegue ver — só você sabe.</li>
             <li>O acesso ao portal usa conexão protegida e um token de sessão que a página não consegue ler diretamente (protege contra alguns tipos de ataque comuns na internet).</li>
             <li>Tentativas repetidas de adivinhar a senha de uma conta são bloqueadas automaticamente por um tempo.</li>
