@@ -65,15 +65,26 @@ export interface AuthedRequest extends Request {
 /**
  * Opções para o cookie de sessão. `httpOnly` impede o JavaScript da
  * página de ler o token (mitiga roubo via XSS), diferente de guardar em
- * `localStorage`. `sameSite: "lax"` cobre o caso de uso daqui (site e API
- * no mesmo domínio-base) sem precisar de token CSRF separado — veja nota
- * em routes/auth.ts.
+ * `localStorage`.
+ *
+ * Em produção, site e API ficam em domínios diferentes dentro do Render
+ * (ex.: portal-cliente-web.onrender.com e portal-cliente-bxd2.onrender.com
+ * são "sites" distintos pra fins de cookie, mesmo sob o mesmo onrender.com
+ * — igual acontece com vercel.app, github.io etc.), então o navegador só
+ * manda o cookie numa chamada entre eles com `sameSite: "none"` (que exige
+ * `secure`, já ligado em produção). Em desenvolvimento local os dois
+ * rodam em `localhost` (mesmo site, portas diferentes), onde `"lax"`
+ * já basta e evita abrir mão da proteção contra CSRF sem necessidade —
+ * veja nota em routes/auth.ts sobre por que isso ainda não precisa de um
+ * token CSRF separado.
  */
 export function sessionCookieOptions() {
+  const isProd = process.env.NODE_ENV === "production";
+  const sameSite: "none" | "lax" = isProd ? "none" : "lax";
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax" as const,
+    secure: isProd,
+    sameSite,
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: "/",
   };
